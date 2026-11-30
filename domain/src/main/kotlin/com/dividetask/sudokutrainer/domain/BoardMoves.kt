@@ -162,6 +162,9 @@ object BoardMoves {
                 }
                 s = s.replaceCell(cell.copy(pencilMarks = marks))
             }
+            is Move.Reset -> {
+                s = s.copy(cells = last.previousCells)
+            }
             is Move.PencilSweep -> {
                 for (m in last.addedMarks) {
                     val c = s.cellAt(m.row, m.col)
@@ -179,6 +182,18 @@ object BoardMoves {
     }
 
     /** Reset the board to its starting position (givens only). */
-    fun resetBoard(state: GameState): GameState =
-        GameState.forNewGame(state.puzzle)
+    /**
+     * Clear: back to the givens. Recorded as one [Move.Reset] so an
+     * accidental Clear can be undone. No-op when there's nothing to clear.
+     */
+    fun resetBoard(state: GameState): GameState {
+        val fresh = GameState.forNewGame(state.puzzle)
+        if (state.cells == fresh.cells) return state
+        return state.copy(
+            cells = fresh.cells,
+            lastHint = null,
+            pendingHint = null,
+            history = state.history + Move.Reset(previousCells = state.cells),
+        )
+    }
 }

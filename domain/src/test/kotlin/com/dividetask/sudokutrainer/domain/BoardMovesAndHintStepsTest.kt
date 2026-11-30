@@ -805,9 +805,33 @@ class BoardMovesAndHintStepsTest {
         s = BoardMoves.tapCell(s, 0, 3)
         assertTrue(s.history.isNotEmpty())
         s = BoardMoves.resetBoard(s)
-        assertTrue(s.history.isEmpty())
         assertNull(s.cellAt(0, 2).value)
         assertNull(s.cellAt(0, 3).value)
+        assertTrue(s.cellAt(0, 3).pencilMarks.isEmpty())
         assertEquals(GameState.Phase.Playing, s.phase)
+    }
+
+    @Test
+    fun `an accidental Clear is undone in one press, notes and all`() {
+        var s = initial()
+        s = BoardMoves.selectDigit(s, 4)
+        s = BoardMoves.tapCell(s, 0, 2)
+        s = BoardMoves.togglePencil(s)
+        s = BoardMoves.selectDigit(s, 7)
+        s = BoardMoves.tapCell(s, 0, 3)
+        val beforeClear = s
+        s = BoardMoves.undo(BoardMoves.resetBoard(s))
+        assertEquals(beforeClear.cells, s.cells)
+        assertEquals(beforeClear.history, s.history)
+        // Earlier moves stay undoable after that.
+        s = BoardMoves.undo(s)
+        assertTrue(s.cellAt(0, 3).pencilMarks.isEmpty())
+        assertEquals(4, s.cellAt(0, 2).value)
+    }
+
+    @Test
+    fun `Clear on an untouched board does nothing`() {
+        val s = initial()
+        assertSame(s, BoardMoves.resetBoard(s))
     }
 }

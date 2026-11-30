@@ -93,6 +93,8 @@ object TrainerJudge {
                         removeAll(move.removedMarks.map { NoteRef(it.row * 9 + it.col, it.digit) })
                 // Values are judged separately; note drills place none.
                 is Move.SetValue, is Move.ClearValue -> true
+                // The Trainer has no Clear.
+                is Move.Reset -> false
             }
             if (!ok) return null
         }

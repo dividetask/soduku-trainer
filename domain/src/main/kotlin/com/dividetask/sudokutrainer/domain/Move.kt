@@ -57,4 +57,13 @@ sealed interface Move {
         val addedMarks: List<AutoClearedMark>,
         val removedMarks: List<AutoClearedMark>,
     ) : Move
+
+    /**
+     * Clear: the board went back to its givens. [previousCells] is the
+     * board just before, so undo can put everything back.
+     */
+    @Serializable
+    data class Reset(
+        val previousCells: List<Cell>,
+    ) : Move
 }

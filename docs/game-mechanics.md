@@ -222,7 +222,9 @@ The highlight clears on the next board change, or after
   — and returns to the Main Menu, whose **Resume** button continues it.
   Only the most recent unfinished game is kept.
 - **Clear.** Resets the board to its givens (and re-runs the opening
-  sweep when autofill is on).
+  sweep when autofill is on). It is one undoable move: a single Undo
+  puts the board back exactly as it was, notes included, and the moves
+  before it stay undoable. Clear on an untouched board does nothing.
 
 The settings that change how moves are accepted (*Prevent incorrect
 cell values* / *notes*) are described in

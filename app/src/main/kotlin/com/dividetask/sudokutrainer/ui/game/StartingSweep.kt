@@ -30,10 +30,18 @@ class StartingSweep(
         }
     }
 
+    /**
+     * Fold the sweep into the starting position: drop its undo entry when
+     * it opens a game, or when it follows a Clear (whose own undo entry
+     * already restores the board as it was before).
+     */
     private fun forget() {
         val s = board.value
-        if (s.history.size == 1 && s.history[0] is Move.PencilSweep) {
-            board.value = s.copy(history = emptyList(), lastHint = null)
+        val h = s.history
+        val opensGame = h.size == 1 && h[0] is Move.PencilSweep
+        val followsClear = h.size >= 2 && h.last() is Move.PencilSweep && h[h.size - 2] is Move.Reset
+        if (opensGame || followsClear) {
+            board.value = s.copy(history = h.dropLast(1), lastHint = null)
         }
     }
 }

@@ -90,6 +90,14 @@ class EntryCheckTest {
     }
 
     @Test
+    fun `a saved game with a Clear in its history can still undo it`() {
+        val played = tap(6, GuessColor.Red)
+        val cleared = BoardMoves.resetBoard(played)
+        val restored = SavedGame.decode(SavedGame.of(cleared).encode())!!.toGameState()
+        assertEquals(played.cells, BoardMoves.undo(restored).cells)
+    }
+
+    @Test
     fun `unreadable save decodes to null`() {
         assertEquals(null, SavedGame.decode("{not json"))
     }

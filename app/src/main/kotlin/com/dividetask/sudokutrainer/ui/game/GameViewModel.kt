@@ -115,8 +115,10 @@ class GameViewModel(
     fun onClear() {
         if (board.value.phase != GameState.Phase.Playing) return
         overlays.clearMistakes()
-        board.value = BoardMoves.resetBoard(board.value)
-        startingSweep.run(settings.autofillCandidates, settings.showHintWork)
+        val before = board.value
+        board.value = BoardMoves.resetBoard(before)
+        // Nothing to clear: don't re-run the sweep either.
+        if (board.value !== before) startingSweep.run(settings.autofillCandidates, settings.showHintWork)
     }
 
     fun onHint() = hints.onHint()
